@@ -29,6 +29,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.virtual_hub_route_tables : (
+        can(regex("^[^<>%&:?/+]+$", v.name))
+      )
+    ])
+    error_message = "[from networkValidate.HubRouteTableName: must match ^[^<>%&:?/+]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_hub_route_tables : (
         v.route == null || alltrue([for item in v.route : (length(item.name) > 0)])
       )
     ])
@@ -58,6 +66,6 @@ EOT
     ])
     error_message = "must be one of: ResourceId"
   }
-  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
